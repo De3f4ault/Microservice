@@ -1,0 +1,26 @@
+[project]
+name = "docintel-ai"
+version = "0.1.0"
+description = "Document Intelligence AI Platform"
+authors = [
+    {name = "De3f4ault", email = "wency.org@gmail.com"
+]
+dependencies = [
+    "fastapi>=0.104.1",
+    "uvicorn[standard]>=0.24.0",
+    "grpcio>=1.60.0",
+    "sqlalchemy>=2.0.23",
+    "redis>=5.0.1",
+]
+
+[project.scripts]
+docintel-start = "main:main"
+docintel-orchestrator = "core.service_orchestrator:main"
+
+[tool.black]
+line-length = 88
+target-version = ['py311']
+
+[tool.isort]
+profile = "black"
+multi_line_output = 3

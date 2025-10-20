@@ -1,0 +1,9 @@
+#Core FastAPI & web
+fastapi
+uvicorn
+python-multipath
+websockets
+
+#gRPC $ Protobuf
+grpcio
+

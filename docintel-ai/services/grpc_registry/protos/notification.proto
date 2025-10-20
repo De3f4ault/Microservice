@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package docintel.notification.v1;
+
+import "google/protobuf/timestamp.proto";
+
+service NotificationService {
+  rpc SendNotification(SendNotificationRequest) returns (SendNotificationResponse);
+  rpc CreateSubscription(CreateSubscriptionRequest) returns (SubscriptionResponse);
+  rpc DeleteSubscription(DeleteSubscriptionRequest) returns (google.protobuf.Empty);
+  rpc GetUserNotifications(GetUserNotificationsRequest) returns (UserNotificationsResponse);
+}
+
+message Notification {
+  string id = 1;
+  string user_id = 2;
+  string title = 3;
+  string message = 4;
+  NotificationType type = 5;
+  map<string, string> data = 6;
+  bool read = 7;
+  google.protobuf.Timestamp created_at = 8;
+}
+
+enum NotificationType {
+  INFO = 0;
+  SUCCESS = 1;
+  WARNING = 2;
+  ERROR = 3;
+  PROCESSING_COMPLETE = 4;
+  PROCESSING_FAILED = 5;
+}
+
+message SendNotificationRequest {
+  string user_id = 1;
+  string title = 2;
+  string message = 3;
+  NotificationType type = 4;
+  map<string, string> data = 5;
+}
+
+message SendNotificationResponse {
+  string notification_id = 1;
+  bool success = 2;
+}
+
+message CreateSubscriptionRequest {
+  string user_id = 1;
+  string channel = 2;
+  map<string, string> filters = 3;
+}
+
+message DeleteSubscriptionRequest {
+  string subscription_id = 1;
+  string user_id = 2;
+}
+
+message SubscriptionResponse {
+  string subscription_id = 1;
+  string user_id = 2;
+  string channel = 3;
+  map<string, string> filters = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+message GetUserNotificationsRequest {
+  string user_id = 1;
+  int32 limit = 2;
+  bool unread_only = 3;
+}
+
+message UserNotificationsResponse {
+  repeated Notification notifications = 1;
+  int32 total_count = 2;
+  int32 unread_count = 3;
+}

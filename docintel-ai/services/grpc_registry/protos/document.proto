@@ -1,0 +1,131 @@
+syntax = "proto3";
+
+package docintel.document.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+service DocumentService {
+  // Document management
+  rpc CreateDocument(CreateDocumentRequest) returns (DocumentResponse);
+  rpc GetDocument(GetDocumentRequest) returns (DocumentResponse);
+  rpc ListDocuments(ListDocumentsRequest) returns (ListDocumentsResponse);
+  rpc UpdateDocument(UpdateDocumentRequest) returns (DocumentResponse);
+  rpc DeleteDocument(DeleteDocumentRequest) returns (google.protobuf.Empty);
+  
+  // Document processing
+  rpc ProcessDocument(ProcessDocumentRequest) returns (ProcessDocumentResponse);
+  rpc GetProcessingStatus(GetProcessingStatusRequest) returns (ProcessingStatusResponse);
+  
+  // Streaming for progress updates
+  rpc StreamProcessingProgress(StreamProcessingProgressRequest) returns (stream ProcessingProgress);
+}
+
+message Document {
+  string id = 1;
+  string filename = 2;
+  string content_type = 3;
+  int64 size = 4;
+  DocumentStatus status = 5;
+  string upload_id = 6;
+  string user_id = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+  map<string, string> metadata = 10;
+}
+
+enum DocumentStatus {
+  UPLOADING = 0;
+  UPLOADED = 1;
+  PROCESSING = 2;
+  PROCESSED = 3;
+  FAILED = 4;
+}
+
+message CreateDocumentRequest {
+  string filename = 1;
+  string content_type = 2;
+  int64 size = 3;
+  string user_id = 4;
+  map<string, string> metadata = 5;
+}
+
+message GetDocumentRequest {
+  string document_id = 1;
+  string user_id = 2;
+}
+
+message ListDocumentsRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+  DocumentStatus status_filter = 4;
+}
+
+message ListDocumentsResponse {
+  repeated Document documents = 1;
+  int32 total_count = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message UpdateDocumentRequest {
+  string document_id = 1;
+  string user_id = 2;
+  map<string, string> metadata = 3;
+}
+
+message DeleteDocumentRequest {
+  string document_id = 1;
+  string user_id = 2;
+}
+
+message DocumentResponse {
+  Document document = 1;
+}
+
+message ProcessDocumentRequest {
+  string document_id = 1;
+  string user_id = 2;
+  ProcessingOptions options = 3;
+}
+
+message ProcessingOptions {
+  bool extract_text = 1;
+  bool generate_embeddings = 2;
+  bool classify_document = 3;
+  repeated string additional_processors = 4;
+}
+
+message ProcessDocumentResponse {
+  string processing_id = 1;
+  string status = 2;
+  string message = 3;
+}
+
+message GetProcessingStatusRequest {
+  string processing_id = 1;
+  string user_id = 2;
+}
+
+message ProcessingStatusResponse {
+  string processing_id = 1;
+  string status = 2;
+  float progress = 3;
+  string message = 4;
+  google.protobuf.Timestamp started_at = 5;
+  google.protobuf.Timestamp completed_at = 6;
+}
+
+message StreamProcessingProgressRequest {
+  string processing_id = 1;
+  string user_id = 2;
+}
+
+message ProcessingProgress {
+  string processing_id = 1;
+  float progress = 2;
+  string current_step = 3;
+  string message = 4;
+  google.protobuf.Timestamp timestamp = 5;
+}
